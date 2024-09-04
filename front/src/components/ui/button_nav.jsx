@@ -1,6 +1,6 @@
 import {NavLink} from "react-router-dom";
 
-function Button({ name, nagivLink, classname })
+function Button_nav({ name, nagivLink, classname })
 {
     return (
         <NavLink
@@ -15,4 +15,4 @@ function Button({ name, nagivLink, classname })
     )
 }
 
-export default Button
+export default Button_nav

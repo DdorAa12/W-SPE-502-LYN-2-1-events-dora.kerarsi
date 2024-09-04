@@ -5,10 +5,10 @@ import HomePage from "./views/Home/Layout.jsx";
 
 function App() {
     return (
-        <div className={'bg-[#282828] w-screen h-screen'}>
+        <div className={'bg-[#282828] min-w-screen min-h-screen py-8 px-24 flex flex-col'}>
             <Navbar/>
 
-            <div className={'w-full px-24 py-6'}>
+            <div className={'flex-1 flex flex-col'}>
                 <Routes>
                     <Route path="/" element={<h1>connexion</h1>}/>
                     <Route path="/home" element={<HomePage/>}/>
