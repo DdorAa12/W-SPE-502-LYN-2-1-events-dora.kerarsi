@@ -10,7 +10,8 @@ function App() {
 
             <div className={'w-full px-24 py-6'}>
                 <Routes>
-                    <Route path="/" element={<HomePage/>}/>
+                    <Route path="/" element={<h1>connexion</h1>}/>
+                    <Route path="/home" element={<HomePage/>}/>
                 </Routes>
             </div>
         </div>
