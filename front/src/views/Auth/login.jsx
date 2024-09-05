@@ -1,4 +1,12 @@
+import Register from "./register"
+import { useNavigate } from 'react-router-dom';
+import React from 'react';
+
 const Login = () => {
+    const navigate = useNavigate();
+    const handleRegisterClick = () => {
+        navigate('/register');
+      };
     return (
       <section className="flex items-center justify-center h-screen p-4 bg-black-100">
         <div className="w-full max-w-lg bg-[#252525] rounded-lg shadow-lg p-6 border-2 border-[#D75A46] ">
@@ -84,7 +92,7 @@ const Login = () => {
             {/* Register link */}
             <p className="mt-2 text-center text-xs sm:text-sm text-white">
               Don't have an account?{" "}
-              <a href="#" className="text-primary">Register</a>
+              <a href="#" className="text-primary" onClick={handleRegisterClick}>Register</a>
             </p>
           </form>
         </div>
