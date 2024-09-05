@@ -1,4 +1,5 @@
 import Navbar from "./components/navbar.jsx";
+import Login from "./views/Auth/login.jsx";
 
 import {Route, Routes, Navigate} from 'react-router-dom'
 import HomePage from "./views/Home/Layout.jsx";
@@ -10,7 +11,7 @@ function App() {
 
             <div className={'flex-1 flex flex-col'}>
                 <Routes>
-                    <Route path="/" element={<h1>connexion</h1>}/>
+                    <Route path="/" element={<Login/>}/>
                     <Route path="/home" element={<HomePage/>}/>
                 </Routes>
             </div>
