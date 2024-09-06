@@ -1,4 +1,5 @@
 import EventCard from "../components/eventCard.jsx";
+import {Outlet} from "react-router-dom";
 
 function EventsListsHome()
 {
@@ -25,6 +26,8 @@ function EventsListsHome()
             </div>
 
             <div>PAGE SUIVANTE</div>
+
+            <Outlet/>
         </div>
     )
 }

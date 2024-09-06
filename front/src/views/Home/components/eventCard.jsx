@@ -1,11 +1,14 @@
 import EventCardTest from '../../../assets/eventCardTest.png'
+import {useNavigate} from "react-router-dom";
 
 function EventCard()
 {
 
+    const navigate = useNavigate()
+
     return (
         <div className={'bg-[#202020] p-2 flex gap-4 rounded-sm'}>
-            <img className={'rounded-sm'} src={EventCardTest}/>
+            <img className={'rounded-sm'} src={ EventCardTest }/>
 
             <div className={'text-whit flex flex-col gap-4'}>
                 <div>
@@ -15,7 +18,7 @@ function EventCard()
 
                 <button
                     className={`hover:scale-95 hover:opacity-60 duration-200 text-white bg-[#D75A46] font-bold text-sm rounded-sm w-fit px-3 py-0.5`}
-                >En savoir +</button>
+                onClick={() => { navigate('/home/event') }} >En savoir +</button>
             </div>
         </div>
     )

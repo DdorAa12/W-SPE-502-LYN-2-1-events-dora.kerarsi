@@ -1,8 +1,8 @@
 function FilterHome()
 {
     return (
-        <div className={'py-8 flex items-center justify-between'}>
-            <div className={'flex flex-col justify-center'}>
+        <div className={'py-8 flex flex-col gap-4 xl:flex-row xl:items-center justify-between'}>
+            <div className={'flex-col justify-center'}>
                 <h1 className={'text-[#D75A46] text-lg'}>Les filtres</h1>
                 <p className={'text-xs text-white'}>ici vous pouvez gérer tout les filtres de recherche</p>
             </div>
