@@ -4,7 +4,7 @@ function EventCard()
 {
 
     return (
-        <div className={'bg-[#202020] p-4 flex gap-4 rounded-sm'}>
+        <div className={'bg-[#202020] p-2 flex gap-4 rounded-sm'}>
             <img className={'rounded-sm'} src={EventCardTest}/>
 
             <div className={'text-whit flex flex-col gap-4'}>
