@@ -1,6 +1,6 @@
 import Register from "./register"
 import { useNavigate } from 'react-router-dom';
-import React from 'react';
+import React  from 'react';
 
 const Login = () => {
     const navigate = useNavigate();

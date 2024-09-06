@@ -4,7 +4,7 @@ const { OAuth2Client } = require('google-auth-library');
 const fetch = require('node-fetch');
 require('dotenv').config();
 
-router.post('/', async function(req, res, next) {
+router.post('/', async function (req, res, next) {
     res.header('Access-Control-Allow-Origin', '*');
     res.header('Access-Control-Allow-Methods', 'POST, GET');
     res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -32,7 +32,7 @@ async function getUserData(access_token) {
     console.log('data', data);
 }
 
-router.get('/', async function(req, res, next) {
+router.get('/', async function (req, res, next) {
     const code = req.query.code;
     try {
         const redirectURL = 'http://localhost:8000/oauth';
@@ -46,10 +46,15 @@ router.get('/', async function(req, res, next) {
         oauth2Client.setCredentials(tokens);
         console.log('Token acquired');
         const user = oauth2Client.credentials;
-        console.log('credentials', user);
+        console.log('user connected , credentials : ', user);
         await getUserData(user.access_token);
-
-        res.json('User data fetched successfully.');
+        res.send(`
+            <script>
+                window.opener.postMessage('authenticated', '*');
+                window.close();
+            </script>
+        `);
+        
     } catch (err) {
         console.error('Error with signing in with Google:', err);
         res.status(500).send('Error with signing in with Google');
