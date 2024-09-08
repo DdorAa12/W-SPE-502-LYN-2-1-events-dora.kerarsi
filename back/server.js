@@ -3,15 +3,22 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 require('dotenv').config();
 
-const PORT = process.env.DB_PORT 
+const PORT = process.env.DB_PORT
 const HOST = process.env.DB_HOST;
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: 'http://localhost:5174', 
+  methods: ['GET', 'POST'], 
+  credentials: true
+}));
+
+const oauthRouter = require('./OAuth.js');
+app.use('/oauth', oauthRouter);
 
 app.get('/', (req, res) => {
-    console.log('server lancer ')
-    res.send('Hello World');
+  console.log('server lancer ')
+  res.send('Hello World');
 });
 
 mongoose.connect("mongodb+srv://admin:admin@atlascluster.ayyrm.mongodb.net/?tls=true ", { useNewUrlParser: true, useUnifiedTopology: true })
@@ -20,5 +27,5 @@ mongoose.connect("mongodb+srv://admin:admin@atlascluster.ayyrm.mongodb.net/?tls=
 
 
 app.listen(PORT, HOST, () => {
-    console.log(`Server running on http://${HOST}:${PORT}`);
+  console.log(`Server running on http://${HOST}:${PORT}`);
 });
