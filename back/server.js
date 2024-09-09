@@ -21,7 +21,7 @@ app.get('/', (req, res) => {
   res.send('Hello World');
 });
 
-mongoose.connect("mongodb+srv://admin:admin@atlascluster.ayyrm.mongodb.net/?tls=true ", { useNewUrlParser: true, useUnifiedTopology: true })
+mongoose.connect("mongodb+srv://admin:admin@atlascluster.ayyrm.mongodb.net/my_events?tls=true ", { useNewUrlParser: true, useUnifiedTopology: true })
   .then(() => console.log('Connecté à MongoDB'))
   .catch(err => console.error('Erreur de connexion à MongoDB:', err));
 

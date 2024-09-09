@@ -21,7 +21,7 @@ function App() {
                 <Routes>
                     <Route
                         path="/register"
-                        element={isAuthenticated ? <Navigate to="/home" replace /> : <Register setIsAuthenticated={setIsAuthenticated} />}
+                        element= {<Register setIsAuthenticated={setIsAuthenticated} />}
                     />
                     <Route
                         path="/"

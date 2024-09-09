@@ -1,8 +1,34 @@
 import Register from "./register"
 import { useNavigate } from 'react-router-dom';
 import React  from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 
-const Login = () => {
+const Login = ({setIsAuthenticated}) => {
+  const GoogleAuth = async () => {
+
+    const response = await fetch('http://localhost:8000/oauth', {
+      method: 'post'
+    });
+    const data = await response.json();
+    const authWindow = window.open(
+      data.url,
+      '_blank',
+      'width=600,height=600'
+    );
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'http://localhost:8000') {
+        return;
+      }
+    
+      if (event.data === 'authenticated') {
+        console.log('User authenticated!');
+      
+        setIsAuthenticated(true);
+      }
+    });
+    
+  };
     const navigate = useNavigate();
     const handleRegisterClick = () => {
         navigate('/register');
@@ -15,16 +41,8 @@ const Login = () => {
             <div className="flex flex-row items-center justify-center mb-4 space-x-2 border-2 border-[#D75A46] rounded-lg p-2">
               <p className="text-sm sm:text-lg text-white">Sign in with</p>
   
-              {/* Social Media buttons */}
-              <button
-                type="button"
-                className="inline-block h-8 sm:h-9 w-8 sm:w-9 rounded-full bg-primary text-white p-1 sm:p-2 shadow transition hover:bg-primary-accent"
-              >
-                {/* Facebook Icon */}
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" className="h-full w-full">
-                  <path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5 16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0 129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z" />
-                </svg>
-              </button>
+              <FontAwesomeIcon icon={faGoogle} onClick={GoogleAuth}
+            />
   
               {/* Twitter Icon */}
               <button

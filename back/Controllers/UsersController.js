@@ -1,0 +1,33 @@
+const User = require('../Models/User');
+
+async function createOrUpdateUser(userData) {
+    try {
+        if (!userData.email_verified) {
+            throw new Error('Email not verified by Google.');
+        }
+
+        let user = await User.findOne({ sub: userData.email });
+
+        if (!user) {
+
+            user = new User({
+                sub: userData.sub,
+                email: userData.email,
+                name: userData.name,
+                given_name: userData.given_name,
+                family_name: userData.family_name,
+                picture: userData.picture,
+                email_verified: userData.email_verified,
+            });
+            await user.save();
+            console.log('User created:', user);
+        }
+
+        return user;
+    } catch (error) {
+        console.error('Error creating/updating user:', error);
+        throw error;
+    }
+}
+
+module.exports = createOrUpdateUser;
