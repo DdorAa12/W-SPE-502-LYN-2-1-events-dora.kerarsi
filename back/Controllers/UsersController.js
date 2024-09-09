@@ -6,10 +6,10 @@ async function createOrUpdateUser(userData) {
             throw new Error('Email not verified by Google.');
         }
 
-        let user = await User.findOne({ sub: userData.email });
+        let user = await User.findOne({ email: userData.email });
+        console.log(user)
 
         if (!user) {
-
             user = new User({
                 sub: userData.sub,
                 email: userData.email,
