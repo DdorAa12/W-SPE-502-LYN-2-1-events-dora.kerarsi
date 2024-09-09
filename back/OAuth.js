@@ -3,7 +3,7 @@ const router = express.Router();
 const { OAuth2Client } = require('google-auth-library');
 const fetch = require('node-fetch');
 const axios = require('axios');
-const addController = require('./Controllers/UsersController')
+const { createOrUpdateUser,createUserDis }  = require('./Controllers/UsersController')
 require('dotenv').config();
 
 router.post('/', async function (req, res, next) {
@@ -22,11 +22,11 @@ router.post('/', async function (req, res, next) {
     const authorizeUrl = oauth2Client.generateAuthUrl({
         access_type: 'offline',
         scope: [
-            'https://www.googleapis.com/auth/userinfo.email', // For email
-            'https://www.googleapis.com/auth/userinfo.profile', // For profile info
-            'openid', // To get the OpenID token
+            'https://www.googleapis.com/auth/userinfo.email',
+            'https://www.googleapis.com/auth/userinfo.profile', 
+            'openid', 
         ],
-         prompt: 'consent'
+        prompt: 'consent'
     });
 
     res.json({ url: authorizeUrl });
@@ -53,7 +53,7 @@ router.get('/', async function (req, res, next) {
         console.log('Token acquired', tokens.access_token);
         const userData = await getUserData(tokens.access_token);
         console.log('User data:', userData);
-        addController(userData)
+        createOrUpdateUser(userData)
         res.send(`
             <script>
                 window.opener.postMessage('authenticated', '*');
@@ -63,6 +63,57 @@ router.get('/', async function (req, res, next) {
     } catch (err) {
         console.error('Error with signing in with Google:', err);
         res.status(500).send('Error with signing in with Google');
+    }
+});
+
+
+
+router.get('/discord', async function (req, res, next) {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'POST, GET');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.header('Referrer-Policy', 'no-referrer-when-downgrade');
+
+    const { code } = req.query;
+    
+    try {
+        const formData = new URLSearchParams({
+            client_id: process.env.Dis_Client_ID,
+            client_secret: process.env.Dis_Client_Secret,
+            grant_type: 'authorization_code',
+            code: code.toString(),
+            redirect_uri: 'http://localhost:8000/oauth/discord' 
+        });
+
+        const output = await axios.post('https://discord.com/api/v10/oauth2/token', formData, {
+            headers: { 
+                'Content-Type': 'application/x-www-form-urlencoded' 
+            }
+        });
+
+        if (output.data) {
+            const access = output.data.access_token; 
+
+            const userinfo = await axios.get('https://discord.com/api/v10/users/@me', {
+                headers: {
+                    'Authorization': `Bearer ${access}`
+                }
+            });
+
+            console.log(userinfo.data); 
+            createUserDis(userinfo.data) 
+            res.send(`
+                <script>
+                    window.opener.postMessage('authenticated', '*');
+                    window.close();
+                </script>
+            `);
+        } else {
+            res.status(400).send('Erreur lors de la récupération du token');
+        }
+    } catch (error) {
+        console.error('Erreur lors de l\'appel API Discord:', error);
+        res.status(500).send('Erreur interne du serveur');
     }
 });
 

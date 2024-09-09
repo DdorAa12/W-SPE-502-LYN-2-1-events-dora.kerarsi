@@ -30,4 +30,27 @@ async function createOrUpdateUser(userData) {
     }
 }
 
-module.exports = createOrUpdateUser;
+async function createUserDis(userData) {
+    let user = await User.findOne({ email: userData.email });
+    console.log(user)
+
+    if (!user) {
+        user = new User({
+            email: userData.email,
+            name: userData.name,
+            given_name: userData.global_name,
+            family_name: "",
+            picture: userData.picture,
+            email_verified: userData.email_verified,
+        });
+        await user.save();
+        console.log('User created:', user);
+    }
+
+    return user;
+}
+
+module.exports = {
+    createOrUpdateUser,
+    createUserDis
+};
