@@ -10,7 +10,7 @@ const NavBar = () => {
 
             <div className={'flex items-center gap-16'}>
                 <button>
-                    <img src={Logo}/>
+                    <img src={Logo} />
                 </button>
 
                 <ul className={'flex gap-4'}>
@@ -20,10 +20,14 @@ const NavBar = () => {
                 </ul>
             </div>
 
-            <div className={'flex items-center gap-16'}>
-                <div className={'bg-[#202020] hover:bg-[#D75A46] duration-300 p-2 rounded-sm cursor-pointer group'}>
-                    <IconUser classname={'group-hover:fill-[#202020] duration-300'} />
-                </div>
+            <div className="flex items-center gap-16">
+                <a
+                    href="/profile"
+                    className="bg-[#202020] hover:bg-[#D75A46] duration-300 p-2 rounded-sm cursor-pointer group"
+                    aria-label="Go to profile"
+                >
+                    <IconUser classname="group-hover:fill-[#202020] duration-300" />
+                </a>
             </div>
         </nav>
     )
