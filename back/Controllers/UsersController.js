@@ -50,7 +50,37 @@ async function createUserDis(userData) {
     return user;
 }
 
+async function updateUser(userData) {
+    try {
+        let user = await User.findOne({ email: userData.email });
+        console.log(userData)
+        if (!user) {
+            console.log('User not found');
+            return null;
+        }
+
+        if (userData.given_name) {
+            user.given_name = userData.given_name;
+        }
+        if (userData.picture) {  
+            user.picture = userData.picture; 
+        }
+
+       
+        await user.save();
+        
+        console.log('User updated successfully:', user);
+        return user;
+    } catch (error) {
+        console.error('Error updating user:', error);
+        throw error;
+    }
+}
+
+
+
 module.exports = {
     createOrUpdateUser,
-    createUserDis
+    createUserDis,
+    updateUser,
 };
