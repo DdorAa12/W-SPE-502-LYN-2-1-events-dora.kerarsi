@@ -16,7 +16,7 @@ const NavBar = () => {
                 <ul className={'hidden md:flex gap-4'}>
                     <Button_nav name={'Les évènements'} nagivLink={'/home'}></Button_nav>
                     <Button_nav name={'Les Sorties'} nagivLink={'/sorties'}></Button_nav>
-                    <Button_nav name={'Mes Sorties'} nagivLink={'/my_sorties'}></Button_nav>
+                    <Button_nav name={'Mes Sorties'} nagivLink={'/my_events'}></Button_nav>
                 </ul>
             </div>
 

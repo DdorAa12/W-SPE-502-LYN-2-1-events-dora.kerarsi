@@ -28,6 +28,12 @@ function EventDetailsHome()
                     <img className={'rounded-sm w-full'} src={event.thumbnail}/>
                     <button
                         className={`hover:scale-95 hover:opacity-60 duration-200 text-white bg-[#D75A46] font-bold text-xs rounded-sm w-full py-1`}
+                        onClick={() => {
+                            navigate('/home/make_event',
+                                {
+                                    state: event
+                                })
+                        }}
                     >
                         Organiser une sortie
                     </button>
@@ -39,7 +45,7 @@ function EventDetailsHome()
                 </div>
 
                 <div className={'flex flex-col gap-4'}>
-                <h1 className={'text-lg text-[#D75A46]'}>{ event.originagenda_title }</h1>
+                <h1 className={'text-lg text-[#D75A46]'}>{ event.title_fr }</h1>
 
                     <div className={'flex flex-col gap-2'}>
                         <div className={'bg-[#343434] rounded-sm text-white text-xs p-2 flex justify-between gap-12'}>

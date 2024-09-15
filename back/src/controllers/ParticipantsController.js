@@ -1,6 +1,6 @@
-const User = require('../Models/User');
-const Participant = require('../Models/Participant');
-const Sortie = require('../Models/Sortie');
+const User = require('../models/user.model');
+const Participant = require('../models/participant.model');
+const Sortie = require('../models/sortie.model');
 
 // Fonction pour ajouter un participant
 const addParticipant = async (req, res) => {
@@ -54,22 +54,8 @@ const removeParticipant = async (req, res) => {
         res.status(500).json({ message: 'Erreur interne du serveur' });
     }
 };
-const getParticipantsBySortieId = async (req, res) => {
-    try {
-        const { sortieId } = req.params;
 
-        // Rechercher les participants associés à la sortie spécifiée
-        const participants = await Participant.find({ sortie: sortieId }).populate('users');
-
-        // Retourner les participants trouvés
-        res.json(participants);
-    } catch (error) {
-        console.error('Erreur lors de la récupération des participants:', error);
-        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération des participants.' });
-    }
-};
 module.exports = {
     addParticipant,
-    removeParticipant,
-    getParticipantsBySortieId,
+    removeParticipant
 };

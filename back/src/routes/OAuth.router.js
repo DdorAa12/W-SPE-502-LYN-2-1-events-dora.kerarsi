@@ -3,18 +3,16 @@ const router = express.Router();
 const { OAuth2Client } = require('google-auth-library');
 const fetch = require('node-fetch');
 const axios = require('axios');
-const { createOrUpdateUser, createUserDis, updateUser ,getUserById } = require('./Controllers/UsersController')
+const { createOrUpdateUser, createUserDis, updateUser ,getUserById } = require('../controllers/UsersController')
 require('dotenv').config();
 
+const jwt = require('jsonwebtoken')
+const JWT_SECRET = 'doraxcyprienxevent'
 
-const User = require('./Models/User');
+
+const User = require('../models/user.model');
 
 router.post('/', async function (req, res, next) {
-    res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Methods', 'POST, GET');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    res.header('Referrer-Policy', 'no-referrer-when-downgrade');
-
     const redirectURL = 'http://localhost:8000/oauth';
     const oauth2Client = new OAuth2Client(
         process.env.CLIENT_ID,
@@ -42,35 +40,56 @@ async function getUserData(access_token) {
 }
 
 router.get('/', async function (req, res, next) {
-    res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Methods', 'POST, GET');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    res.header('Referrer-Policy', 'no-referrer-when-downgrade');
     const code = req.query.code;
     console.log('code', req.query)
+
     try {
         const redirectURL = 'http://localhost:8000/oauth';
+
         const oauth2Client = new OAuth2Client(
             process.env.CLIENT_ID,
             process.env.CLIENT_SECRET,
             redirectURL
         );
+
         const { tokens } = await oauth2Client.getToken(code);
         oauth2Client.setCredentials(tokens);
         console.log('Token acquired', tokens.access_token);
+
         const userData = await getUserData(tokens.access_token);
         console.log('User data:', userData);
+
         const userCreated = await createOrUpdateUser(userData)
         console.log("userCreated:", userCreated)
+
+        const ticket = await oauth2Client.verifyIdToken({
+            idToken: tokens.id_token,
+            audience: process.env.CLIENT_ID,
+        });
+        const payload = ticket.getPayload();
+
+        const customJwt = jwt.sign(
+            {
+                id: userCreated._id,
+                sub: payload['sub'],
+                email: payload['email'],
+                name: payload['name'],
+                picture: payload['picture']
+            },
+            JWT_SECRET,
+            { expiresIn: "24h" }
+        )
+
         res.send(`
-         <script>
-        const messageData = {
-        status: 'authenticated',
-        user: ${JSON.stringify(userCreated)} 
-        };
-        window.opener.postMessage(messageData, '*');
-       window.close();
-       </script>
+            <script>
+                const messageData = {
+                    status: 'authenticated',
+                    user: ${JSON.stringify(userCreated)},
+                    token: ${JSON.stringify(customJwt)}
+                };
+                window.opener.postMessage(messageData, '*');
+                window.close();
+            </script>
         `);
     } catch (err) {
         console.error('Error with signing in with Google:', err);
@@ -114,14 +133,15 @@ router.get('/discord', async function (req, res, next) {
 
             const userCreated = await createUserDis(userinfo.data)
             console.log("userCreated:", userCreated);
+
             res.send(`
                 <script>
-                     const messageData = {
-        status: 'authenticated',
-        user: ${JSON.stringify(userCreated)} 
-        };
-        window.opener.postMessage(messageData, '*');
-       window.close();
+                    const messageData = {
+                        status: 'authenticated',
+                        user: ${JSON.stringify(userCreated)} 
+                    };
+                    window.opener.postMessage(messageData, '*');
+                    window.close();
                 </script>
             `);
         } else {
@@ -140,7 +160,7 @@ router.get('/update', async function (req, res, next) {
     res.header('Referrer-Policy', 'no-referrer-when-downgrade');
 
     const userData = req.query
-   console.log('Received user data:', userData); 
+    console.log('Received user data:', userData);
     try {
         let user = await User.findOne({ email: userData.email });
         console.log(userData)
@@ -154,7 +174,6 @@ router.get('/update', async function (req, res, next) {
         }
         if (userData.picture) {
             user.picture = userData.picture;
-
         }
         await user.save();
 
@@ -178,4 +197,5 @@ router.get('/user', async function (req, res) {
 
 
 router.get('/:userId', getUserById);
+
 module.exports = router;

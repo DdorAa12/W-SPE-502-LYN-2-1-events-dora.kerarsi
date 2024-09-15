@@ -1,38 +1,41 @@
 const express = require('express');
+const app = express();
+const router = express.Router();
+const cors = require('cors')
+
 const mongoose = require('mongoose');
-const cors = require('cors');
+
 require('dotenv').config();
 const PORT = process.env.DB_PORT
 const HOST = process.env.DB_HOST;
 
-const app = express();
-
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cors({
-  origin: 'http://localhost:5175',
-  methods: ['GET', 'POST'],
-  credentials: true
+    origin: 'http://localhost:5173',
+    methods: ['GET', 'POST'],
+    credentials: true
 }));
 
-app.use(express.json());  
-app.use(express.urlencoded({ extended: true }));
+app.use('/', router)
 
+/*** Import Route modules */
+const oauthRouter = require('./src/routes/OAuth.router');
+const sortieRoutes = require('./src/routes/sorties.router');
+const participantRoutes = require('./src/routes/participants.router');
+
+/*** ROUTAGE */
+router.get('/', (req, res) => res.send('HELLO WORLD'))
+
+router.use('/oauth', oauthRouter)
+router.use('/sorties', sortieRoutes)
+router.use('/participants', participantRoutes);
+
+router.get('*', (req, res) => res.status(501).json('What the hell are you doing !?!'))
+
+
+/*** Start serveur & DB */
 mongoose.set('strictPopulate', false);
-
-const sortieRoutes = require('./sortiesRoutes.js');
-const participantRoutes = require('./participantsRoutes');
-const oauthRouter = require('./OAuth.js');
-
-app.use('/oauth', oauthRouter);
-app.use('/sorties', sortieRoutes);
-app.use('/participants', participantRoutes); 
-app.get('/', (req, res) => {
-  console.log('server lancer ')
-  res.send('Hello World');
-});
-
-
-
-
 mongoose.connect("mongodb+srv://admin:admin@atlascluster.ayyrm.mongodb.net/my_events?tls=true ")
   .then(() => {
     console.log('Connected to MongoDB');
