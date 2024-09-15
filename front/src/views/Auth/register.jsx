@@ -26,6 +26,7 @@ const Register = ({ setIsAuthenticated }) => {
 
       if (event.data === 'authenticated') {
         console.log('User authenticated!');
+        localStorage.setItem('user' , JSON.stringify(event.data.user) )
 
         setIsAuthenticated(true);
       }
@@ -46,7 +47,7 @@ const Register = ({ setIsAuthenticated }) => {
 
       if (event.data === 'authenticated') {
         console.log('User authenticated!');
-
+        localStorage.setItem('user' , JSON.stringify(event.data.user))
         setIsAuthenticated(true);
       }
     });

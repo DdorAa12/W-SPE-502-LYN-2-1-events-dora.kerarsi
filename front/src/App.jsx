@@ -4,7 +4,11 @@ import React, { useState , useEffect } from 'react';
 import Navbar from "./components/navbar.jsx";
 import Login from "./views/Auth/login.jsx";
 import Register from "./views/Auth/register.jsx";
+
+import { Route, Routes, Navigate } from 'react-router-dom'
+import React, { useState, useEffect } from 'react';
 import HomePage from "./views/Home/Layout.jsx";
+import Profile from "./views/Profile/profileCards.jsx";
 import EventDetailsHome from "./views/Home/content/eventDetails.jsx";
 
 function App() {
@@ -26,15 +30,17 @@ function App() {
                 <Routes>
                     <Route
                         path="/register"
-                        element= {isAuthenticated ? <Navigate to="/home" replace /> : <Register setIsAuthenticated={setIsAuthenticated} />}
+                        element={isAuthenticated ? <Navigate to="/home" replace /> : <Register setIsAuthenticated={setIsAuthenticated} />}
                     />
                     <Route
                         path="/"
                         element={isAuthenticated ? <Navigate to="/home" replace /> : <Login setIsAuthenticated={setIsAuthenticated} />}
                     />
+
                     <Route path="/home" element={<HomePage/>}>
                         <Route path={'event'} element={<EventDetailsHome/>} />
                     </Route>
+                    <Route path="/profile" element={<Profile />} />
                 </Routes>
             </div>
         </div>

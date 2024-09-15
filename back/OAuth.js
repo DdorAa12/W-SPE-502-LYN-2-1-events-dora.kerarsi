@@ -3,8 +3,11 @@ const router = express.Router();
 const { OAuth2Client } = require('google-auth-library');
 const fetch = require('node-fetch');
 const axios = require('axios');
-const { createOrUpdateUser,createUserDis }  = require('./Controllers/UsersController')
+const { createOrUpdateUser, createUserDis, updateUser } = require('./Controllers/UsersController')
 require('dotenv').config();
+
+
+const User = require('./Models/User');
 
 router.post('/', async function (req, res, next) {
     res.header('Access-Control-Allow-Origin', '*');
@@ -23,8 +26,8 @@ router.post('/', async function (req, res, next) {
         access_type: 'offline',
         scope: [
             'https://www.googleapis.com/auth/userinfo.email',
-            'https://www.googleapis.com/auth/userinfo.profile', 
-            'openid', 
+            'https://www.googleapis.com/auth/userinfo.profile',
+            'openid',
         ],
         prompt: 'consent'
     });
@@ -39,6 +42,10 @@ async function getUserData(access_token) {
 }
 
 router.get('/', async function (req, res, next) {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'POST, GET');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.header('Referrer-Policy', 'no-referrer-when-downgrade');
     const code = req.query.code;
     console.log('code', req.query)
     try {
@@ -53,12 +60,17 @@ router.get('/', async function (req, res, next) {
         console.log('Token acquired', tokens.access_token);
         const userData = await getUserData(tokens.access_token);
         console.log('User data:', userData);
-        createOrUpdateUser(userData)
+        const userCreated = await createOrUpdateUser(userData)
+        console.log("userCreated:", userCreated)
         res.send(`
-            <script>
-                window.opener.postMessage('authenticated', '*');
-                window.close();
-            </script>
+         <script>
+        const messageData = {
+        status: 'authenticated',
+        user: ${JSON.stringify(userCreated)} 
+        };
+        window.opener.postMessage(messageData, '*');
+       window.close();
+       </script>
         `);
     } catch (err) {
         console.error('Error with signing in with Google:', err);
@@ -75,24 +87,24 @@ router.get('/discord', async function (req, res, next) {
     res.header('Referrer-Policy', 'no-referrer-when-downgrade');
 
     const { code } = req.query;
-    
+
     try {
         const formData = new URLSearchParams({
             client_id: process.env.Dis_Client_ID,
             client_secret: process.env.Dis_Client_Secret,
             grant_type: 'authorization_code',
             code: code.toString(),
-            redirect_uri: 'http://localhost:8000/oauth/discord' 
+            redirect_uri: 'http://localhost:8000/oauth/discord'
         });
 
         const output = await axios.post('https://discord.com/api/v10/oauth2/token', formData, {
-            headers: { 
-                'Content-Type': 'application/x-www-form-urlencoded' 
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
             }
         });
 
         if (output.data) {
-            const access = output.data.access_token; 
+            const access = output.data.access_token;
 
             const userinfo = await axios.get('https://discord.com/api/v10/users/@me', {
                 headers: {
@@ -100,12 +112,16 @@ router.get('/discord', async function (req, res, next) {
                 }
             });
 
-            console.log(userinfo.data); 
-            createUserDis(userinfo.data) 
+            const userCreated = await createUserDis(userinfo.data)
+            console.log("userCreated:", userCreated);
             res.send(`
                 <script>
-                    window.opener.postMessage('authenticated', '*');
-                    window.close();
+                     const messageData = {
+        status: 'authenticated',
+        user: ${JSON.stringify(userCreated)} 
+        };
+        window.opener.postMessage(messageData, '*');
+       window.close();
                 </script>
             `);
         } else {
@@ -117,6 +133,47 @@ router.get('/discord', async function (req, res, next) {
     }
 });
 
+router.get('/update', async function (req, res, next) {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'POST, GET');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.header('Referrer-Policy', 'no-referrer-when-downgrade');
 
+    const userData = req.query
+   console.log('Received user data:', userData); 
+    try {
+        let user = await User.findOne({ email: userData.email });
+        console.log(userData)
+        if (!user) {
+            console.log('User not found');
+            return null;
+        }
+
+        if (userData.given_name) {
+            user.given_name = userData.given_name;
+        }
+        if (userData.picture) {
+            user.picture = userData.picture;
+
+        }
+        await user.save();
+
+        console.log('User updated successfully:', user);
+        res.json(user);
+    } catch (error) {
+        console.error('Error updating user:', error);
+        throw error;
+    }
+})
+
+router.get('/user', async function (req, res) {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'POST, GET');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.header('Referrer-Policy', 'no-referrer-when-downgrade');
+    const email = req.query.email
+    let user = await User.findOne({ email: email });
+    res.json(user)
+})
 
 module.exports = router;

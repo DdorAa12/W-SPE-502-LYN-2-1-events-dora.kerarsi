@@ -7,7 +7,6 @@ import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 
 const Login = ({ setIsAuthenticated }) => {
   const GoogleAuth = async () => {
-
     const response = await fetch('http://localhost:8000/oauth', {
       method: 'post'
     });
@@ -22,14 +21,16 @@ const Login = ({ setIsAuthenticated }) => {
         return;
       }
 
-      if (event.data === 'authenticated') {
+      if (event.data.status === 'authenticated') {
         console.log('User authenticated!');
-
+        localStorage.setItem('user' , JSON.stringify(event.data.user) )
+        console.log(event.data.user)
         setIsAuthenticated(true);
       }
     });
-
+    
   };
+
   const navigate = useNavigate();
   const handleRegisterClick = () => {
     navigate('/register');
@@ -46,9 +47,10 @@ const Login = ({ setIsAuthenticated }) => {
         return;
       }
 
-      if (event.data === 'authenticated') {
+      if (event.data.status === 'authenticated') {
         console.log('User authenticated!');
-
+        console.log("user:" ,   user)
+        localStorage.setItem('user' , JSON.stringify(event.data.user))
         setIsAuthenticated(true);
       }
     });

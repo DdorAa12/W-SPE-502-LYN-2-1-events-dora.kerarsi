@@ -8,10 +8,11 @@ const HOST = process.env.DB_HOST;
 
 const app = express();
 app.use(cors({
-  origin: 'http://localhost:5174', 
-  methods: ['GET', 'POST'], 
+  origin: 'http://localhost:5175',
+  methods: ['GET', 'POST'],
   credentials: true
 }));
+
 
 const oauthRouter = require('./OAuth.js');
 app.use('/oauth', oauthRouter);
@@ -20,6 +21,9 @@ app.get('/', (req, res) => {
   console.log('server lancer ')
   res.send('Hello World');
 });
+
+
+
 
 mongoose.connect("mongodb+srv://admin:admin@atlascluster.ayyrm.mongodb.net/my_events?tls=true ", { useNewUrlParser: true, useUnifiedTopology: true })
   .then(() => console.log('Connecté à MongoDB'))
