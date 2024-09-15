@@ -3,7 +3,7 @@ const router = express.Router();
 const { OAuth2Client } = require('google-auth-library');
 const fetch = require('node-fetch');
 const axios = require('axios');
-const { createOrUpdateUser, createUserDis, updateUser } = require('./Controllers/UsersController')
+const { createOrUpdateUser, createUserDis, updateUser ,getUserById } = require('./Controllers/UsersController')
 require('dotenv').config();
 
 
@@ -176,4 +176,6 @@ router.get('/user', async function (req, res) {
     res.json(user)
 })
 
+
+router.get('/:userId', getUserById);
 module.exports = router;
