@@ -3,7 +3,7 @@ const router = express.Router();
 const { OAuth2Client } = require('google-auth-library');
 const fetch = require('node-fetch');
 const axios = require('axios');
-const { createOrUpdateUser, createUserDis, updateUser ,getUserById } = require('../controllers/UsersController')
+const { createOrUpdateUser, createUserDis, updateUser ,getUserById } = require('../controllers/users.controller')
 require('dotenv').config();
 
 const jwt = require('jsonwebtoken')
