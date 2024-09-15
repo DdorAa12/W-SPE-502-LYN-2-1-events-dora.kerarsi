@@ -45,8 +45,9 @@ const Register = ({ setIsAuthenticated }) => {
         return;
       }
 
-      if (event.data === 'authenticated') {
+      if (event.data.status === 'authenticated') {
         console.log('User authenticated!');
+        console.log("user:" ,   event.data)
         localStorage.setItem('user' , JSON.stringify(event.data.user))
         setIsAuthenticated(true);
       }

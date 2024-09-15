@@ -49,7 +49,7 @@ const Login = ({ setIsAuthenticated }) => {
 
       if (event.data.status === 'authenticated') {
         console.log('User authenticated!');
-        console.log("user:" ,   user)
+        console.log("user:" ,   event.data)
         localStorage.setItem('user' , JSON.stringify(event.data.user))
         setIsAuthenticated(true);
       }
