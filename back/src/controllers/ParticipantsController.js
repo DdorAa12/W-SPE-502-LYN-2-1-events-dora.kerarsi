@@ -1,6 +1,6 @@
-const User = require('../Models/User');
-const Participant = require('../Models/Participant');
-const Sortie = require('../Models/Sortie');
+const User = require('../models/user.model');
+const Participant = require('../models/participant.model');
+const Sortie = require('../models/sortie.model');
 
 // Fonction pour ajouter un participant
 const addParticipant = async (req, res) => {

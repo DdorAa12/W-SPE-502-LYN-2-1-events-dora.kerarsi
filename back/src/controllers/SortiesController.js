@@ -1,5 +1,6 @@
-const Sortie = require('../Models/Sortie'); 
-const Participant = require('../Models/Participant'); // Assure-toi que le chemin est correct
+const Sortie = require('../models/sortie.model');
+const Participant = require('../models/participant.model');
+
 const getAllSorties = async (req, res) => {
     try {
         const sorties = await Sortie.find(); // Récupère toutes les sorties
@@ -12,30 +13,29 @@ const getAllSorties = async (req, res) => {
 
 const createSortie = async (req, res) => {
     try {
-        if (!req.body) {
-            return res.status(400).json({ error: 'Le corps de la requête est vide' });
-        }
+        if (!req.body) return res.status(400).json({ error: 'Le corps de la requête est vide' });
 
-        const { startDate, endDate, name, eventName, location, admin, status } = req.body;
+        const { startDate, endDate, name, eventUID, eventName, picture, location, status } = req.body;
 
-        if (!startDate || !endDate || !name || !eventName || !location || !admin) {
-            return res.status(400).json({ error: 'Tous les champs requis doivent être remplis' });
-        }
+        if (!startDate || !endDate || !name || !eventUID || !eventName || !picture || !location) return res.status(400).json({ error: 'Tous les champs requis doivent être remplis' });
 
         const sortie = new Sortie({
             startDate,
             endDate,
             name,
+            eventUID,
             eventName,
+            admin: req.user._id,
+            picture,
             location,
-            admin,
             status
         });
 
         await sortie.save();
+
         res.status(201).json(sortie);
     } catch (error) {
-        console.error('Erreur lors de la création de la sortie:', error);
+        console.error('Erreur lors de la création de la sortie:', error, req.user);
         res.status(500).json({ error: 'Erreur lors de la création de la sortie' });
     }
 };
@@ -98,12 +98,12 @@ const getSortiesByAdmin = async (req, res) => {
     }
 };
 
-const getSortiesByEventName = async (req, res) => {
+const getSortiesByEventUID = async (req, res) => {
     try {
-        const { eventName } = req.params;
+        const { eventUID } = req.params;
 
         // Rechercher toutes les sorties pour l'événement spécifié par son nom
-        const sorties = await Sortie.find({ eventName });
+        const sorties = await Sortie.find({ eventUID });
 
         // Vérifier si des sorties ont été trouvées
         if (sorties.length === 0) {
@@ -125,5 +125,5 @@ module.exports = {
     deleteSortie,
     getSortiesByUserId,
     getSortiesByAdmin,
-    getSortiesByEventName
+    getSortiesByEventUID
 };

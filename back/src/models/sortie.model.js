@@ -15,10 +15,18 @@ const sortieSchema = new Schema({
         required: true,
         trim: true,
     },
+    eventUID: {
+        type: String,
+        required: true,
+        trim: true,
+    },
     eventName: {
         type: String, 
         required: true,
         trim: true,
+    },
+    picture: {
+        type: String
     },
     location: {
         type: String,
@@ -38,6 +46,6 @@ const sortieSchema = new Schema({
     timestamps: true, 
 });
 
-const Sortie = mongoose.model('Sortie', sortieSchema);
+const SortieModel = mongoose.model('sorties', sortieSchema);
 
-module.exports = Sortie;
+module.exports = SortieModel;

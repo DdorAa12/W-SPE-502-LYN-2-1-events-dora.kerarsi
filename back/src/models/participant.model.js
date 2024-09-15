@@ -17,6 +17,6 @@ const participantSchema = new Schema({
 });
 
 // Créer le modèle
-const Participant = mongoose.model('Participant', participantSchema);
+const ParticipantModel = mongoose.model('participants', participantSchema);
 
-module.exports = Participant;
+module.exports = ParticipantModel;

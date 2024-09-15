@@ -1,4 +1,4 @@
-const User = require('../Models/User');
+const User = require('../models/user.model');
 
 async function createOrUpdateUser(userData) {
     try {
