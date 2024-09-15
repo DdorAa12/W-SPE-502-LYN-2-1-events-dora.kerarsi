@@ -13,6 +13,7 @@ app.use(cors({
 }));
 app.use(express.json());  
 app.use(express.urlencoded({ extended: true }));
+mongoose.set('strictPopulate', false);
 const sortieRoutes = require('./sortiesRoutes.js');
 const participantRoutes = require('./participantsRoutes');
 const oauthRouter = require('./OAuth.js');

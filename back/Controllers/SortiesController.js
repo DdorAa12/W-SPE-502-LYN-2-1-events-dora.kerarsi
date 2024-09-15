@@ -1,4 +1,14 @@
-const Sortie = require('../Models/Sortie'); // Assure-toi que le chemin est correct
+const Sortie = require('../Models/Sortie'); 
+const Participant = require('../Models/Participant'); // Assure-toi que le chemin est correct
+const getAllSorties = async (req, res) => {
+    try {
+        const sorties = await Sortie.find(); // Récupère toutes les sorties
+        res.status(200).json(sorties); // Renvoie les sorties en JSON
+    } catch (error) {
+        console.error('Erreur lors de la récupération des sorties:', error);
+        res.status(500).json({ message: 'Erreur lors de la récupération des sorties' });
+    }
+};
 
 const createSortie = async (req, res) => {
     try {
@@ -50,7 +60,70 @@ const deleteSortie = async (req, res) => {
     }
 };
 
+const getSortiesByUserId = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        // Rechercher toutes les entrées dans la collection Participants pour l'utilisateur
+        const participantRecords = await Participant.find({ user: userId }).populate('sortie');
+
+        // Extraire les sorties uniques depuis les résultats
+        const uniqueSorties = participantRecords.map(p => p.sortie);
+
+        // Retourner les sorties trouvées
+        res.json(uniqueSorties);
+    } catch (error) {
+        console.error('Erreur lors de la récupération des sorties:', error);
+        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération des sorties.' });
+    }
+};
+
+const getSortiesByAdmin = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        // Rechercher toutes les sorties pour lesquelles l'utilisateur est l'administrateur
+        const sorties = await Sortie.find({ admin: userId });
+
+        // Vérifier si des sorties ont été trouvées
+        if (sorties.length === 0) {
+            return res.status(404).json({ message: 'Aucune sortie trouvée pour cet administrateur' });
+        }
+
+        // Retourner les sorties trouvées
+        res.json(sorties);
+    } catch (error) {
+        console.error('Erreur lors de la récupération des sorties:', error);
+        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération des sorties.' });
+    }
+};
+
+const getSortiesByEventName = async (req, res) => {
+    try {
+        const { eventName } = req.params;
+
+        // Rechercher toutes les sorties pour l'événement spécifié par son nom
+        const sorties = await Sortie.find({ eventName });
+
+        // Vérifier si des sorties ont été trouvées
+        if (sorties.length === 0) {
+            return res.status(404).json({ message: 'Aucune sortie trouvée pour cet événement' });
+        }
+
+        // Retourner les sorties trouvées
+        res.json(sorties);
+    } catch (error) {
+        console.error('Erreur lors de la récupération des sorties:', error);
+        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération des sorties.' });
+    }
+};
+
+
 module.exports = {
+    getAllSorties,
     createSortie,
     deleteSortie,
+    getSortiesByUserId,
+    getSortiesByAdmin,
+    getSortiesByEventName
 };
