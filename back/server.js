@@ -2,7 +2,6 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 require('dotenv').config();
-
 const PORT = process.env.DB_PORT
 const HOST = process.env.DB_HOST;
 
@@ -12,11 +11,15 @@ app.use(cors({
   methods: ['GET', 'POST'],
   credentials: true
 }));
-
-
+app.use(express.json());  
+app.use(express.urlencoded({ extended: true }));
+mongoose.set('strictPopulate', false);
+const sortieRoutes = require('./sortiesRoutes.js');
+const participantRoutes = require('./participantsRoutes');
 const oauthRouter = require('./OAuth.js');
 app.use('/oauth', oauthRouter);
-
+app.use('/sorties', sortieRoutes);
+app.use('/participants', participantRoutes); 
 app.get('/', (req, res) => {
   console.log('server lancer ')
   res.send('Hello World');

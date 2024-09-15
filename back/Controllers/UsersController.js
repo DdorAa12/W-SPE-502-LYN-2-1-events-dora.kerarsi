@@ -77,10 +77,29 @@ async function updateUser(userData) {
     }
 }
 
+const getUserById = async (req, res) => {
+    try {
+        const { userId } = req.params;
 
+        // Rechercher l'utilisateur par ID
+        const user = await User.findById(userId);
+
+        // Vérifier si l'utilisateur a été trouvé
+        if (!user) {
+            return res.status(404).json({ message: 'Utilisateur non trouvé' });
+        }
+
+        // Retourner les détails de l'utilisateur
+        res.json(user);
+    } catch (error) {
+        console.error('Erreur lors de la récupération de l\'utilisateur:', error);
+        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération de l\'utilisateur.' });
+    }
+};
 
 module.exports = {
     createOrUpdateUser,
     createUserDis,
     updateUser,
+    getUserById
 };
