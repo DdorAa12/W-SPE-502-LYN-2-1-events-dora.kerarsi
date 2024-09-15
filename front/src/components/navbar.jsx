@@ -6,14 +6,14 @@ const NavBar = () => {
 
 
     return (
-        <nav className={'h-24 rounded-lg bg-[#252525] flex justify-between px-8'}>
+        <nav className={'h-24 rounded-lg bg-[#252525] justify-between px-8 flex'}>
 
             <div className={'flex items-center gap-16'}>
                 <button>
                     <img src={Logo} />
                 </button>
 
-                <ul className={'flex gap-4'}>
+                <ul className={'hidden md:flex gap-4'}>
                     <Button_nav name={'Les évènements'} nagivLink={'/home'}></Button_nav>
                     <Button_nav name={'Les Sorties'} nagivLink={'/sorties'}></Button_nav>
                     <Button_nav name={'Mes Sorties'} nagivLink={'/my_sorties'}></Button_nav>
@@ -28,6 +28,10 @@ const NavBar = () => {
                 >
                     <IconUser classname="group-hover:fill-[#202020] duration-300" />
                 </a>
+            </div>
+
+            <div className={'flex md:hidden'}>
+
             </div>
         </nav>
     )
