@@ -25,6 +25,16 @@ const sortieSchema = new Schema({
         required: true,
         trim: true,
     },
+    eventDescription: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    eventPosition: {
+        type: [String],
+        required: true,
+        trim: true,
+    },
     picture: {
         type: String
     },

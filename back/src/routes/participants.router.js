@@ -6,8 +6,6 @@ const participantsControllers = require('../controllers/ParticipantsController')
 const authMiddleware = require("../middlewares/auth.middleware");
 
 /*** Routage de participants */
-router.get('/sorties/:sortieId', participantsControllers.getParticipantsBySortieId);
-
 router.post('/add', authMiddleware.checkTokenMiddleware, participantsControllers.addParticipant);
 router.delete('/remove', authMiddleware.checkTokenMiddleware, participantsControllers.removeParticipant);
 

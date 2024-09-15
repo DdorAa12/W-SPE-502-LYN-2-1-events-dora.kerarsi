@@ -18,12 +18,14 @@ function MakeEvent()
             name: sortieName,
             eventUID: event.uid,
             eventName: event.title_fr,
+            eventDescription: event.description_fr,
+            eventPosition: [ event.location_coordinates.lon, event.location_coordinates.lat ],
             picture: event.thumbnail,
             location: event.location_address,
             status: sortieStatus
         })
             .then((data) => {
-                navigate('/my_sorties')
+                navigate('/my_events')
             });
     }
 

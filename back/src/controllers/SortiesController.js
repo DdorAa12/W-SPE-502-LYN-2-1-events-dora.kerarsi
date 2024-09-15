@@ -1,5 +1,6 @@
 const Sortie = require('../models/sortie.model');
 const Participant = require('../models/participant.model');
+const User = require('../models/user.model');
 
 const getAllSorties = async (req, res) => {
     try {
@@ -15,9 +16,9 @@ const createSortie = async (req, res) => {
     try {
         if (!req.body) return res.status(400).json({ error: 'Le corps de la requête est vide' });
 
-        const { startDate, endDate, name, eventUID, eventName, picture, location, status } = req.body;
+        const { startDate, endDate, name, eventUID, eventName, eventDescription, eventPosition, picture, location, status } = req.body;
 
-        if (!startDate || !endDate || !name || !eventUID || !eventName || !picture || !location) return res.status(400).json({ error: 'Tous les champs requis doivent être remplis' });
+        if (!startDate || !endDate || !name || !eventUID || !eventName || !location) return res.status(400).json({ error: 'Tous les champs requis doivent être remplis' });
 
         const sortie = new Sortie({
             startDate,
@@ -25,6 +26,8 @@ const createSortie = async (req, res) => {
             name,
             eventUID,
             eventName,
+            eventDescription,
+            eventPosition,
             admin: req.user._id,
             picture,
             location,
@@ -60,17 +63,30 @@ const deleteSortie = async (req, res) => {
     }
 };
 
+const getSortiesByUser = async (req, res) => {
+    try {
+        const ownerSortiesWithFlag = await Sortie.find({ admin: req.user._id })
+            .then((res) => res.map(sortie => ({...sortie.toObject(), owner: true })));
+
+        const sortieIds = await Participant.find({ user: req.user._id }).populate('sorties')
+            .then((res) => res.map(p => p.sortie));
+
+        const participantSorties = await Sortie.find({ _id: { $in: sortieIds } });
+
+        res.json([...ownerSortiesWithFlag, ...participantSorties]);
+    } catch (error) {
+        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération des sorties.' });
+    }
+};
+
 const getSortiesByUserId = async (req, res) => {
     try {
         const { userId } = req.params;
 
-        // Rechercher toutes les entrées dans la collection Participants pour l'utilisateur
         const participantRecords = await Participant.find({ user: userId }).populate('sortie');
 
-        // Extraire les sorties uniques depuis les résultats
         const uniqueSorties = participantRecords.map(p => p.sortie);
 
-        // Retourner les sorties trouvées
         res.json(uniqueSorties);
     } catch (error) {
         console.error('Erreur lors de la récupération des sorties:', error);
@@ -82,15 +98,12 @@ const getSortiesByAdmin = async (req, res) => {
     try {
         const { userId } = req.params;
 
-        // Rechercher toutes les sorties pour lesquelles l'utilisateur est l'administrateur
         const sorties = await Sortie.find({ admin: userId });
 
-        // Vérifier si des sorties ont été trouvées
         if (sorties.length === 0) {
             return res.status(404).json({ message: 'Aucune sortie trouvée pour cet administrateur' });
         }
 
-        // Retourner les sorties trouvées
         res.json(sorties);
     } catch (error) {
         console.error('Erreur lors de la récupération des sorties:', error);
@@ -102,15 +115,12 @@ const getSortiesByEventUID = async (req, res) => {
     try {
         const { eventUID } = req.params;
 
-        // Rechercher toutes les sorties pour l'événement spécifié par son nom
         const sorties = await Sortie.find({ eventUID });
 
-        // Vérifier si des sorties ont été trouvées
         if (sorties.length === 0) {
             return res.status(404).json({ message: 'Aucune sortie trouvée pour cet événement' });
         }
 
-        // Retourner les sorties trouvées
         res.json(sorties);
     } catch (error) {
         console.error('Erreur lors de la récupération des sorties:', error);
@@ -119,11 +129,32 @@ const getSortiesByEventUID = async (req, res) => {
 };
 
 
+const getParticipantsBySortieId = async (req, res) => {
+    try {
+        const { sortieId } = req.params;
+
+        const sortie = await Sortie.findById(sortieId)
+
+        const participantsIds = await Participant.find({ sortie: sortieId }).populate('users')
+            .then((res) => res.map(p => p.user));
+
+        const participants = await User.find({ _id: { $in: participantsIds } })
+
+        res.json([ await User.findById(sortie.admin).then((data) => ({ ...data.toObject(), owner: true })), ...participants ]);
+    } catch (error) {
+        console.error('Erreur lors de la récupération des participants:', error);
+        res.status(500).json({ error: 'Une erreur est survenue lors de la récupération des participants.' });
+    }
+};
+
 module.exports = {
     getAllSorties,
     createSortie,
     deleteSortie,
+    getSortiesByUser,
     getSortiesByUserId,
     getSortiesByAdmin,
-    getSortiesByEventUID
+    getSortiesByEventUID,
+
+    getParticipantsBySortieId
 };
