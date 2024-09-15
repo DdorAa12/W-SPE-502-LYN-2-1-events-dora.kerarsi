@@ -11,13 +11,14 @@ app.use(cors({
   methods: ['GET', 'POST'],
   credentials: true
 }));
-app.use(express.json());  // Pour parser les données JSON
-app.use(express.urlencoded({ extended: true })); 
-const sortieRoutes = require('./sortiesRoutes.js'); 
-
+app.use(express.json());  
+app.use(express.urlencoded({ extended: true }));
+const sortieRoutes = require('./sortiesRoutes.js');
+const participantRoutes = require('./participantsRoutes');
 const oauthRouter = require('./OAuth.js');
 app.use('/oauth', oauthRouter);
 app.use('/sorties', sortieRoutes);
+app.use('/participants', participantRoutes); 
 app.get('/', (req, res) => {
   console.log('server lancer ')
   res.send('Hello World');
