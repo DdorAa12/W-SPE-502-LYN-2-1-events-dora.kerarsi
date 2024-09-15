@@ -2,7 +2,7 @@ const express = require('express');
 
 const router = express.Router();
 
-const participantsControllers = require('../controllers/ParticipantsController');
+const participantsControllers = require('../controllers/participants.controller');
 const authMiddleware = require("../middlewares/auth.middleware");
 
 /*** Routage de participants */

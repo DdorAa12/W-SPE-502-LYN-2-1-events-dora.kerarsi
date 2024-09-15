@@ -2,10 +2,10 @@ const express = require('express');
 
 const router = express.Router();
 
-const sortiesControllers = require('../controllers/SortiesController');
+const sortiesControllers = require('../controllers/sorties.controller');
 
 const authMiddleware = require('../middlewares/auth.middleware')
-const participantsControllers = require("../controllers/ParticipantsController");
+const participantsControllers = require("../controllers/participants.controller");
 
 /*** Routage de sorties */
 router.get('/', sortiesControllers.getAllSorties)

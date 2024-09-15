@@ -6,7 +6,7 @@ function EventMaps()
 {
     const { state: event } = useLocation();
 
-    const position = [event.eventPosition[1], event.eventPosition[0]] && [ 0, 0 ];
+    const position = event.eventPosition?.length === 2  ? [event.eventPosition[1], event.eventPosition[0]] : [ 0, 0 ];
 
     return (
         <div className={'grid grid-cols-5 gap-2 overflow-auto h-72 pt-4'}>
